@@ -1,0 +1,6 @@
+{
+  "name": "Neurova Business Operator",
+  "description": "Autonomous multi-agent AI system that acts as a digital workforce running your business operations 24/7.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
