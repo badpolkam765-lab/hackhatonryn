@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { EmptyTableState } from './EmptyStates';
 import {
   Wallet,
   DollarSign,
@@ -178,54 +179,64 @@ export default function FinancePage({
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left font-sans text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 font-mono text-[9px] text-slate-400 uppercase tracking-wider font-bold">
-                  <th className="pb-3 pr-2 w-16 text-center">Receipt ID</th>
-                  <th className="pb-3 pr-2">Company / Customer Client</th>
-                  <th className="pb-3 pr-2">Billing Amount</th>
-                  <th className="pb-3 pr-2">Issued Date</th>
-                  <th className="pb-3 pr-2">Operational State</th>
-                  <th className="pb-3 text-right">Accounting Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50 leading-relaxed">
-                {invoices.map((inv) => (
-                  <tr key={inv.id} className="text-[11.5px] font-medium leading-none h-12">
-                    <td className="pr-2 font-mono text-slate-400 text-center uppercase tracking-wide">
-                      #{inv.id.substring(4, 8)}
-                    </td>
-                    <td className="pr-2 font-bold text-slate-800">{inv.clientName}</td>
-                    <td className="pr-2 font-bold font-mono text-slate-700">Rp{inv.amount.toLocaleString('id-ID')}</td>
-                    <td className="pr-2 text-slate-500 font-mono">{inv.issuedDate}</td>
-                    <td className="pr-2">
-                      <span className={`inline-flex items-center gap-1 text-[9px] font-black font-mono leading-none px-2 py-0.5 rounded border uppercase ${
-                        inv.status === 'Paid' ? 'bg-emerald-50 border-emerald-100 text-emerald-700' :
-                        inv.status === 'Overdue' ? 'bg-rose-50 border-rose-100 text-rose-700 animate-pulse' :
-                        'bg-amber-50 border-amber-100 text-amber-700'
-                      }`}>
-                        {inv.status}
-                      </span>
-                    </td>
-                    <td className="text-right">
-                      {inv.status !== 'Paid' ? (
-                        <button
-                          onClick={() => handleMarkAsPaid(inv.id)}
-                          className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 font-bold font-sans text-[10px] text-white rounded shadow-xs cursor-pointer inline-flex items-center gap-1"
-                        >
-                          <CheckCircle className="w-3 h-3 text-white" />
-                          <span>Mark Paid</span>
-                        </button>
-                      ) : (
-                        <span className="text-[11px] font-bold text-slate-400 font-mono flex items-center justify-end gap-1 select-none pr-3">
-                          Reconciled ✔
-                        </span>
-                      )}
-                    </td>
+            {invoices.length === 0 ? (
+              <EmptyTableState
+                icon={<FileSpreadsheet className="w-8 h-8 text-slate-400" />}
+                title="No Invoices Issued"
+                description="Create your first client invoice or enable Hackathon Demo Mode to see sample customer billing accounts."
+                ctaText="Create Invoice"
+                onCtaClick={() => setIsAddModalOpen(true)}
+              />
+            ) : (
+              <table className="w-full text-left font-sans text-xs">
+                <thead>
+                  <tr className="border-b border-slate-100 font-mono text-[9px] text-slate-400 uppercase tracking-wider font-bold">
+                    <th className="pb-3 pr-2 w-16 text-center">Receipt ID</th>
+                    <th className="pb-3 pr-2">Company / Customer Client</th>
+                    <th className="pb-3 pr-2">Billing Amount</th>
+                    <th className="pb-3 pr-2">Issued Date</th>
+                    <th className="pb-3 pr-2">Operational State</th>
+                    <th className="pb-3 text-right">Accounting Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-50 leading-relaxed">
+                  {invoices.map((inv) => (
+                    <tr key={inv.id} className="text-[11.5px] font-medium leading-none h-12">
+                      <td className="pr-2 font-mono text-slate-400 text-center uppercase tracking-wide">
+                        #{inv.id.substring(4, 8)}
+                      </td>
+                      <td className="pr-2 font-bold text-slate-800">{inv.clientName}</td>
+                      <td className="pr-2 font-bold font-mono text-slate-700">Rp{inv.amount.toLocaleString('id-ID')}</td>
+                      <td className="pr-2 text-slate-500 font-mono">{inv.issuedDate}</td>
+                      <td className="pr-2">
+                        <span className={`inline-flex items-center gap-1 text-[9px] font-black font-mono leading-none px-2 py-0.5 rounded border uppercase ${
+                          inv.status === 'Paid' ? 'bg-emerald-50 border-emerald-100 text-emerald-700' :
+                          inv.status === 'Overdue' ? 'bg-rose-50 border-rose-100 text-rose-700 animate-pulse' :
+                          'bg-amber-50 border-amber-100 text-amber-700'
+                        }`}>
+                          {inv.status}
+                        </span>
+                      </td>
+                      <td className="text-right">
+                        {inv.status !== 'Paid' ? (
+                          <button
+                            onClick={() => handleMarkAsPaid(inv.id)}
+                            className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 font-bold font-sans text-[10px] text-white rounded shadow-xs cursor-pointer inline-flex items-center gap-1"
+                          >
+                            <CheckCircle className="w-3 h-3 text-white" />
+                            <span>Mark Paid</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-bold text-slate-400 font-mono flex items-center justify-end gap-1 select-none pr-3">
+                            Reconciled ✔
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 

@@ -12,7 +12,7 @@ export default function RulesMemory() {
     const saved = localStorage.getItem("operator_rules_memory");
     return saved ? JSON.parse(saved) : [
       { id: "m1", category: "Discount Thresholds", ruletext: "Sales Vektor can apply discount vouchers up to 10% automatically. Vouchers 11-15% require active Human approval. Discounts above 15% are blocked." },
-      { id: "m2", category: "Core Brand Profile", ruletext: "Neurova brand uses an elegant, highly concise, confident, and professional enterprise tone. Strictly avoid casual phrases or hype words." },
+      { id: "m2", category: "Core Brand Profile", ruletext: "Mahasi AI brand uses an elegant, highly concise, confident, and professional enterprise tone. Strictly avoid casual phrases or hype words." },
       { id: "m3", category: "Cost Base parameters", ruletext: "Product Cost basis: Premium License is Rp320.000. Minimum acceptable operational gross margins are set strictly above 65%." },
       { id: "m4", category: "Refund Guidelines", ruletext: "Support Agent Solv can execute customer checkout refunds under Rp500.000 for verified Stripe payment webhook exceptions." }
     ];

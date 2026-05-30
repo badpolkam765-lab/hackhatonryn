@@ -1,5 +1,5 @@
 /**
- * Neurova Business Operator Safety Regulations and Policy Safeguards
+ * Mahasi AI Business Operator Safety Regulations and Policy Safeguards
  */
 
 export interface SafetyCheckResult {

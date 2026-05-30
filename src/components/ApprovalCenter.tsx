@@ -100,7 +100,7 @@ export default function ApprovalCenter({ requests, onApprove, onReject }: Approv
           <Lock className="w-4 h-4 text-indigo-500" /> Safety Gatekeeping Protocols
         </h3>
         <p className="text-xs text-slate-500 leading-relaxed">
-          Under Neurova policy safety laws, your agents are strictly blocked from editing payment pricing formulas, altering bank reconciliation tokens, or publishing public newsletter streams exceeding 100 recipients without explicit dashboard signature keys. Disabling these layers is prohibited.
+          Under Mahasi AI policy safety laws, your agents are strictly blocked from editing payment pricing formulas, altering bank reconciliation tokens, or publishing public newsletter streams exceeding 100 recipients without explicit dashboard signature keys. Disabling these layers is prohibited.
         </p>
       </div>
     </div>

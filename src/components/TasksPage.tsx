@@ -17,6 +17,7 @@ import {
   FolderOpen
 } from 'lucide-react';
 import { AIAgent } from '../types';
+import { EmptyTableState } from './EmptyStates';
 
 export interface Task {
   id: string;
@@ -200,7 +201,15 @@ export default function TasksPage({ tasks, setTasks, agents, onAddTask, searchTe
       </div>
 
       {/* Main Kanban Board View */}
-      {viewMode === 'kanban' ? (
+      {tasks.length === 0 ? (
+        <EmptyTableState
+          icon={<ListTodo className="w-8 h-8 text-slate-400" />}
+          title="No Tasks in Backlog"
+          description="Create your first operations task or enable Hackathon Demo Mode to see sample agent tasks."
+          ctaText="Create First Task"
+          onCtaClick={() => setIsModalOpen(true)}
+        />
+      ) : viewMode === 'kanban' ? (
         <div className="grid grid-cols-1 md:grid-cols-5 gap-4 overflow-x-auto pb-4">
           {columns.map((colName) => {
             const columnTasks = filteredTasks.filter(t => t.status === colName);

@@ -62,6 +62,7 @@ import {
 } from './lib/services';
 import { orchestrateGoal } from './lib/ai/agentOrchestrator';
 import { sandboxRegistry } from './lib/integrations/sandboxAdapters';
+import { isSupabaseConfigured } from './lib/supabase';
 
 import {
   INITIAL_AGENTS,
@@ -210,6 +211,19 @@ export default function App() {
   // DB Sync Loading & Error Diagnostics
   const [dbLoading, setDbLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
+
+  // Elastic MCP retrieved context state
+  const [lastMcpContext, setLastMcpContext] = useState<any[]>([]);
+
+  // Hackathon Demo Mode
+  const [demoMode, setDemoMode] = useState<boolean>(() => {
+    const saved = localStorage.getItem("hackathon_demo_mode");
+    return saved === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem("hackathon_demo_mode", String(demoMode));
+  }, [demoMode]);
 
   // Initialize service collection structures on component mounting
   useEffect(() => {
@@ -514,6 +528,10 @@ export default function App() {
       // Ingest real active execution strategy using Google Gemini models!
       const result = await orchestrateGoal(customGoalText, mode, context);
 
+      if (result.mcpContext) {
+        setLastMcpContext(result.mcpContext);
+      }
+
       // 1. Establish business outcomes & strategic targets
       const newGoalObj: BusinessGoal = {
         id: `g_${Date.now()}`,
@@ -792,6 +810,7 @@ export default function App() {
             onTriggerSimulation={handleTriggerSimulation}
             activeGoal={activeGoal}
             activeStrategy={activeStrategy}
+            lastMcpContext={lastMcpContext}
           />
         );
       case 'agents':
@@ -903,6 +922,8 @@ export default function App() {
           <SettingsPage
             onAppendLog={appendSystemLog}
             onShowSuccessToast={handleShowToast}
+            demoMode={demoMode}
+            setDemoMode={setDemoMode}
           />
         );
       case 'approvals':
@@ -1230,6 +1251,32 @@ export default function App() {
                       placeholder="Search anything... ⌘K"
                       className="w-full pl-9 px-4 py-2 border border-slate-200/90 rounded-xl text-xs bg-slate-50/50 text-slate-800 focus:outline-hidden focus:border-blue-400 focus:ring-4 focus:ring-blue-50"
                     />
+                  </div>
+
+                  {/* Database / Environment Status Badges */}
+                  <div className="hidden md:flex items-center gap-2">
+                    {!isSupabaseConfigured ? (
+                      <span className="bg-amber-50 text-amber-700 border border-amber-200/60 font-mono font-bold px-2.5 py-1 text-[10px] rounded-full flex items-center gap-1.5 shadow-2xs select-none">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                        Setup Required
+                      </span>
+                    ) : demoMode ? (
+                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-200/60 font-mono font-bold px-2.5 py-1 text-[10px] rounded-full flex items-center gap-1.5 shadow-2xs select-none animate-pulse">
+                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping" />
+                        Demo Mode
+                      </span>
+                    ) : (
+                      <>
+                        <span className="bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-mono font-bold px-2.5 py-1 text-[10px] rounded-full flex items-center gap-1.5 shadow-2xs select-none">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Live Data Mode
+                        </span>
+                        <span className="bg-cyan-50 text-cyan-700 border border-cyan-200/60 font-mono font-bold px-2.5 py-1 text-[10px] rounded-full flex items-center gap-1.5 shadow-2xs select-none">
+                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse" />
+                          Sandbox Connected
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   {/* Operational Controls and alerts notifications */}

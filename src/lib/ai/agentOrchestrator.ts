@@ -2,6 +2,7 @@ import { geminiClient, isGeminiConfigured, GEMINI_MODEL } from './geminiClient';
 import { Type } from '@google/genai';
 import { checkSafetyRules } from './safetyRules';
 import { buildOrchestratorPrompt } from './prompts';
+import { ElasticMcpClient } from '../mcp/elasticMcpClient';
 
 export interface OrchestrationResult {
   title: string;
@@ -16,12 +17,17 @@ export interface OrchestrationResult {
   safetyBlocked: boolean;
   needsApproval: boolean;
   approvalReason: string;
+  mcpContext?: any[];
 }
 
 /**
  * Robust Local Simulation fallback if Gemini is unconfigured or a network error occurs.
  */
-export function getLocalSimulatedOrchestration(goalText: string, mode: 'manual' | 'assisted' | 'autopilot'): OrchestrationResult {
+export function getLocalSimulatedOrchestration(
+  goalText: string,
+  mode: 'manual' | 'assisted' | 'autopilot',
+  mcpContext: any[] = []
+): OrchestrationResult {
   const safety = checkSafetyRules(goalText);
   const normalized = goalText.toLowerCase();
 
@@ -145,7 +151,8 @@ export function getLocalSimulatedOrchestration(goalText: string, mode: 'manual' 
     ],
     safetyBlocked: safety.isBlocked,
     needsApproval: safety.needsApproval,
-    approvalReason: safety.reason
+    approvalReason: safety.reason,
+    mcpContext
   };
 
   if (safety.isBlocked) {
@@ -184,14 +191,26 @@ export async function orchestrateGoal(
   // First, apply hard safety boundaries before querying Gemini
   const safety = checkSafetyRules(goalText);
 
+  // Retrieve relevant partner context using Partner Elastic MCP rules!
+  let mcpResults: any[] = [];
+  try {
+    mcpResults = await ElasticMcpClient.searchAll(goalText);
+  } catch (err) {
+    console.warn('Elastic MCP Context Retrieval Failed', err);
+  }
+
   // If unconfigured, use local fallback simulator directly
   if (!isGeminiConfigured || !geminiClient) {
     console.info('VITE_GEMINI_API_KEY not configured or empty. Using offline reasoning simulation.');
-    return getLocalSimulatedOrchestration(goalText, mode);
+    return getLocalSimulatedOrchestration(goalText, mode, mcpResults);
   }
 
   try {
-    const prompt = buildOrchestratorPrompt(goalText, context);
+    const enrichedContext = {
+      ...context,
+      mcpContext: mcpResults
+    };
+    const prompt = buildOrchestratorPrompt(goalText, enrichedContext);
 
     const response = await geminiClient.models.generateContent({
       model: GEMINI_MODEL,
@@ -286,11 +305,12 @@ export async function orchestrateGoal(
       }),
       safetyBlocked: safety.isBlocked,
       needsApproval: safety.needsApproval,
-      approvalReason: safety.reason
+      approvalReason: safety.reason,
+      mcpContext: mcpResults
     };
 
   } catch (error) {
     console.error('Gemini orchestration failed, falling back to simulation logic', error);
-    return getLocalSimulatedOrchestration(goalText, mode);
+    return getLocalSimulatedOrchestration(goalText, mode, mcpResults);
   }
 }

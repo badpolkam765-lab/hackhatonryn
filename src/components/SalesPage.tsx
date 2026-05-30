@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { EmptyTableState } from './EmptyStates';
 import {
   TrendingUp,
   DollarSign,
@@ -216,73 +217,83 @@ export default function SalesPage({
       </div>
 
       {/* Kanban Pipeline Board */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 overflow-x-auto pb-4">
-        {stages.map((stage) => {
-          const stageDeals = filteredDeals.filter(d => d.status === stage);
-          const colSum = stageDeals.reduce((sum, current) => sum + current.value, 0);
+      {deals.length === 0 ? (
+        <EmptyTableState
+          icon={<Handshake className="w-8 h-8 text-slate-400" />}
+          title="No Active Deals"
+          description="Create your first client sales deal workflow or enable Hackathon Demo Mode to see sample enterprise pipelines."
+          ctaText="Add First Deal"
+          onCtaClick={() => setIsAddModalOpen(true)}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 overflow-x-auto pb-4">
+          {stages.map((stage) => {
+            const stageDeals = filteredDeals.filter(d => d.status === stage);
+            const colSum = stageDeals.reduce((sum, current) => sum + current.value, 0);
 
-          return (
-            <div key={stage} className="min-w-[210px] bg-slate-50/50 rounded-2xl p-3 border border-slate-100 flex flex-col h-[480px]">
-              {/* Kanban Column Title */}
-              <div className="flex flex-col border-b border-slate-200 pb-2 mb-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-slate-800">{stage}</span>
-                  <span className="text-[9px] font-bold font-mono text-slate-400 bg-white border border-slate-150 px-1.5 py-0.5 rounded leading-none">
-                    {stageDeals.length}
+            return (
+              <div key={stage} className="min-w-[210px] bg-slate-50/50 rounded-2xl p-3 border border-slate-100 flex flex-col h-[480px]">
+                {/* Kanban Column Title */}
+                <div className="flex flex-col border-b border-slate-200 pb-2 mb-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-slate-800">{stage}</span>
+                    <span className="text-[9px] font-bold font-mono text-slate-400 bg-white border border-slate-150 px-1.5 py-0.5 rounded leading-none">
+                      {stageDeals.length}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold text-indigo-500 mt-1 block">
+                    Rp{colSum.toLocaleString('id-ID')}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-indigo-500 mt-1 block">
-                  Rp{colSum.toLocaleString('id-ID')}
-                </span>
-              </div>
 
-              {/* Deal Cards Container */}
-              <div className="flex-1 overflow-y-auto space-y-3 pr-1">
-                {stageDeals.length === 0 ? (
-                  <div className="h-16 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center text-slate-300 text-[9px] font-bold text-center">
-                    Empty Stage
-                  </div>
-                ) : (
-                  stageDeals.map((deal) => (
-                    <div
-                      key={deal.id}
-                      onClick={() => setSelectedDealId(deal.id)}
-                      className="bg-white p-3.5 border border-slate-200 rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer text-left space-y-2.5 relative group hover:border-[#2563EB]/40"
-                    >
-                      <div>
-                        <h4 className="text-xs font-bold text-slate-800 leading-tight block group-hover:text-indigo-600 truncate">
-                          {deal.name}
-                        </h4>
-                        <span className="text-[10px] font-medium text-slate-400 truncate block mt-0.5">{deal.company}</span>
-                      </div>
-
-                      <div className="flex items-baseline justify-between text-[11px] font-mono leading-none border-t border-slate-100 pt-2 pb-0.5">
-                        <span className="font-extrabold text-[#0F172A]">Rp{deal.value.toLocaleString('id-ID')}</span>
-                        <span className="text-indigo-600 font-extrabold">{deal.probability}%</span>
-                      </div>
-
-                      {/* Info and Select Actions */}
-                      <div className="flex items-center justify-between text-[9px] text-slate-400 pt-1.5 border-t border-slate-50">
-                        <span className="text-slate-500 leading-none truncate max-w-[110px]">@{deal.assignedAgent}</span>
-                        <select
-                          value={deal.status}
-                          onClick={(e) => e.stopPropagation()}
-                          onChange={(e) => handleUpdateDealStatus(deal.id, e.target.value as any)}
-                          className="bg-slate-50 border border-slate-250 font-bold px-1 rounded hover:bg-slate-100"
-                        >
-                          {stages.map(s => (
-                            <option key={s} value={s}>{s}</option>
-                          ))}
-                        </select>
-                      </div>
+                {/* Deal Cards Container */}
+                <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+                  {stageDeals.length === 0 ? (
+                    <div className="h-16 border-2 border-dashed border-slate-200 rounded-xl flex items-center justify-center text-slate-300 text-[9px] font-bold text-center">
+                      Empty Stage
                     </div>
-                  ))
-                )}
+                  ) : (
+                    stageDeals.map((deal) => (
+                      <div
+                        key={deal.id}
+                        onClick={() => setSelectedDealId(deal.id)}
+                        className="bg-white p-3.5 border border-slate-200 rounded-xl shadow-xs hover:shadow-md transition-all cursor-pointer text-left space-y-2.5 relative group hover:border-[#2563EB]/40"
+                      >
+                        <div>
+                          <h4 className="text-xs font-bold text-slate-800 leading-tight block group-hover:text-indigo-600 truncate">
+                            {deal.name}
+                          </h4>
+                          <span className="text-[10px] font-medium text-slate-400 truncate block mt-0.5">{deal.company}</span>
+                        </div>
+
+                        <div className="flex items-baseline justify-between text-[11px] font-mono leading-none border-t border-slate-100 pt-2 pb-0.5">
+                          <span className="font-extrabold text-[#0F172A]">Rp{deal.value.toLocaleString('id-ID')}</span>
+                          <span className="text-indigo-600 font-extrabold">{deal.probability}%</span>
+                        </div>
+
+                        {/* Info and Select Actions */}
+                        <div className="flex items-center justify-between text-[9px] text-slate-400 pt-1.5 border-t border-slate-50">
+                          <span className="text-slate-500 leading-none truncate max-w-[110px]">@{deal.assignedAgent}</span>
+                          <select
+                            value={deal.status}
+                            onClick={(e) => e.stopPropagation()}
+                            onChange={(e) => handleUpdateDealStatus(deal.id, e.target.value as any)}
+                            className="bg-slate-50 border border-slate-250 font-bold px-1 rounded hover:bg-slate-100"
+                          >
+                            {stages.map(s => (
+                              <option key={s} value={s}>{s}</option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal: New Deal contract item */}
       {isAddModalOpen && (

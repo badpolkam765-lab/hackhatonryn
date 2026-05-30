@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
+import { EmptyTableState } from './EmptyStates';
 import {
   Megaphone,
   Plus,
@@ -195,7 +196,15 @@ export default function MarketingPage({
           </div>
 
           <div className="space-y-4">
-            {campaigns.map((camp) => (
+            {campaigns.length === 0 ? (
+              <EmptyTableState
+                icon={<Megaphone className="w-8 h-8 text-slate-400" />}
+                title="No Marketing Campaigns"
+                description="Launch your first ad copy conversion cycle or enable Hackathon Demo Mode to see sample campaign performance numbers."
+                ctaText="Launch Campaign"
+                onCtaClick={() => setIsAddModalOpen(true)}
+              />
+            ) : campaigns.map((camp) => (
               <div
                 key={camp.id}
                 className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 transition-all text-left flex flex-col sm:flex-row sm:items-center justify-between gap-4"

@@ -37,14 +37,14 @@ export default function AnalyticsPage() {
                 <TrendingUp className="w-4 h-4 text-indigo-500" />
                 {activeChart === 'revenue' ? "Monthly Revenue Performance (IDR)" : "Checkout Cohort Conversions (%)"}
               </h3>
-              <p className="text-slate-500 text-[11px] mt-0.5">Comparing previous manual workflow against Neurova active autopilot.</p>
+              <p className="text-slate-500 text-[11px] mt-0.5">Comparing previous manual workflow against Mahasi AI active autopilot.</p>
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
               <span className="flex items-center gap-1.5 font-bold text-slate-400">
                 <span className="h-2 w-2 rounded-full bg-slate-350" /> Previous Manual
               </span>
               <span className="flex items-center gap-1.5 font-bold text-indigo-500">
-                <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" /> Neurova AI
+                <span className="h-2 w-2 rounded-full bg-indigo-500 animate-pulse" /> Mahasi AI
               </span>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function AnalyticsPage() {
           </div>
 
           <div className="p-3 bg-indigo-50/20 border border-indigo-100 rounded-xl text-center text-xs text-indigo-900 leading-relaxed font-semibold">
-            Predictive summary: Neurova autonomous Whatsapp vouchers recovered 29.4% extra checkouts, adding Rp12,000,000 in monthly sales volume.
+            Predictive summary: Mahasi AI autonomous Whatsapp vouchers recovered 29.4% extra checkouts, adding Rp12,000,000 in monthly sales volume.
           </div>
         </div>
 

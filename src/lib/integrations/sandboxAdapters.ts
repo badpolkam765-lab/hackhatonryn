@@ -1,5 +1,5 @@
 /**
- * Neurova Sandbox Integrations Adapters
+ * Mahasi AI Sandbox Integrations Adapters
  * Provides bulletproof simulation adapters for enterprise tools (Gmail, GSheets, Drive, Discord/WhatsApp CRM, Stripe API)
  * without performing real external REST requests, while updating activity logs and triggering security parameters.
  */
@@ -139,7 +139,7 @@ export class SheetsSandboxAdapter extends BaseSandboxAdapter {
 
   async executeAction(actionName: string, payload: any): Promise<any> {
     if (actionName === 'write report row') {
-      const details = `Appended analytics report row inside Google Sheet spreadsheet "${payload.spreadsheet || 'Neurova_KPIs'}" on Tab "${payload.sheet || 'Overview'}"`;
+      const details = `Appended analytics report row inside Google Sheet spreadsheet "${payload.spreadsheet || 'Mahasi_AI_KPIs'}" on Tab "${payload.sheet || 'Overview'}"`;
       this.logAction(actionName, details);
       return { success: true, data: { rowRange: 'A45:E45' }, logMessage: details };
     }
